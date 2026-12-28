@@ -30,6 +30,21 @@ describe('configParser', () => {
     jest.spyOn(core, 'debug').mockImplementation(jest.fn())
   })
 
+  it('warns about an unsupported generator and reports the site URL', () => {
+    setPagesConfig({
+      staticSiteGenerator: 'unknown-generator',
+      generatorConfigFile: '',
+      siteUrl: new URL('https://configure-pages.github.io/docs/')
+    })
+
+    expect(core.warning).toHaveBeenCalledWith(
+      expect.stringMatching(
+        /https:\/\/configure-pages\.github\.io\/docs\/.*Unsupported static site generator: unknown-generator/
+      ),
+      expect.objectContaining({ title: 'Error' })
+    )
+  })
+
   // Iterate over the static site generators
   SUPPORTED_GENERATORS.forEach(staticSiteGenerator => {
     // Folder containing the fixtures for a given static site generator
